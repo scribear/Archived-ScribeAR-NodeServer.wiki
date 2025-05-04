@@ -89,13 +89,13 @@ Node server uses eslint and prettier is analyze code to catch potential issues a
 1. Ensure you have Docker installed. See: https://www.docker.com/
 2. Build container
     ```
-    docker -t scribear-node-server -f ./Dockerfile .
+    docker -t node-server -f ./Dockerfile .
     ```
 3. Make a copy of `template.env` and name it `.env`
 4. Edit `.env` to configure container. See [Configuring Docker Containers](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation#Configuring-Docker-Containers) for details.
 5. Run container (listens on port `8080`)
     ```
-    docker run --env-file .env -p 8080:80 scribear-node-server:latest
+    docker run --env-file .env -p 8080:80 node-server:latest
     ```
 
 # Dependencies

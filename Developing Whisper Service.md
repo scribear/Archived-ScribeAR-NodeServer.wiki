@@ -73,7 +73,7 @@
     ```
 7. Make a copy of `template.env` and name it `.env`
 8. Make a copy of `device_config.template.json` and name it `device_config.json`
-9. Edit `.env` and `device_config.json` to.
+9. Edit `.env` and `device_config.json` to configure whisper service.
     * The templates already contain sensible defaults. A good place to start is to leave every thing except `API_KEY` default.
     * See [Configuring Whisper Service](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation#Configuring-Whisper-Service) for details about each option.
 10. Start up your local instance. This will start the development server and automatically restart the app when you make changes.
@@ -128,11 +128,11 @@ Whisper service uses Pylint to ensure a consistent code style. Pylint uses the P
 5. Run container (listens on port `8000`)
     * For CPU only container 
         ```
-        docker run --env-file .env -p 8000:80 scribear-whisper-service:latest
+        docker run --env-file .env -p 8000:80 whisper-service:latest
         ```
     * For CUDA support
         ```
-        docker run --env-file .env -p 8000:80 --gpus all scribear-whisper-service-cuda:latest
+        docker run --env-file .env -p 8000:80 --gpus all whisper-service-cuda:latest
         ```
 
 # Dependencies

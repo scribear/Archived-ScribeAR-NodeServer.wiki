@@ -3,6 +3,8 @@
   - [Configuring Docker Compose Deployment](#configuring-docker-compose-deployment)
   - [Configuring Node Server](#configuring-node-server)
   - [Configuring Whisper Service](#configuring-whisper-service)
+    - [.env Options](#env-options)
+    - [device\_config.json](#device_configjson)
   - [Model Implementations and Configuration](#model-implementations-and-configuration)
 - [Protocols](#protocols)
   - [Authentication](#authentication)
@@ -19,10 +21,10 @@ The node server and whisper service Docker containers support all of the same op
     * Docker will expose the service on all hosts the Docker daemon is configured to use. Modify the daemon to change which hosts are used.
     * To select which port to use, publish a port when starting the Docker container
       ```
-      docker run -p [YOUR PORT]:80 --env-file .env scribear-node-server:main
+      docker run -p [YOUR PORT]:80 --env-file .env scribear/node-server:main
       ```
       ```
-      docker run -p [YOUR PORT]:80 --env-file .env -v ./device_config.json:/app/device_config.json scribear-whisper-service-cpu:main
+      docker run -p [YOUR PORT]:80 --env-file .env -v ./device_config.json:/app/device_config.json scribear/whisper-service-cpu:main
       ```
 
 ## Configuring Docker Compose Deployment
@@ -63,7 +65,7 @@ Node server is configured using environment variables defined in `.env`.
 
 There are two files to configure whisper service, `.env` and `device_config.json`. `.env` configures the webserver whisper service uses while `device_config.json` configures the models a particular deployment of whisper service will support.
 
-**.env Options**
+### .env Options
 
 | Option | Options | Default | Description |
 | - | - | - | - |
@@ -72,7 +74,7 @@ There are two files to configure whisper service, `.env` and `device_config.json
 | `HOST` | `string` | `127.0.0.1` | The socket the whisper service will bind to. Use `0.0.0.0` to make available to local network, `127.0.0.1` for localhost only. |
 | `PORT` | `number` | `8000` | Port number that whisper service will listen for connections on. Should match the port node server is trying to connect to. |
 
-**device_config.json**
+### device_config.json
 
 When node server or a user connects to whisper service, they must specify a `model_key` (See [Model Selection](#model-selection)). This uniquely identifies a particular model implementation and configuration (See [Model Implementations and Configurations](#model-implementations-and-configuration)) to be run by whisper service. This is configured for each individual device whisper service runs on to account for various hardware capabilities. `device_config.json` configures this mapping from `model_key` to a implementation and configurations.
 
