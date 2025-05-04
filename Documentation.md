@@ -46,9 +46,6 @@ Node server is configured using environment variables defined in `.env`.
 | `PORT` | `number` | `8080` | Port number that node server will listen for connections on. Should match the port node server is trying to connect to. |
 | `CORS_ORIGIN` | `string` | `*` | Cors origin configuration for node server. |
 | `SERVER_ADDRESS` | `string` | `127.0.0.1:8080` | Address the node server is reachable at. Used for ScribeAR QR code to allow other device to connect. |
-| `USE_HTTPS` | `boolean` | `false` | Whether to use HTTPS or not |
-| `KEY_FILEPATH` | `string` | Required if `USE_HTTPS=true`, no default value | File path to the private key file for use in when `USE_HTTPS` is set to `true` |
-| `CERTIFICATE_FILEPATH` | `string` | Required if `USE_HTTPS=true`, no default value | File path to the certificate file for use in when `USE_HTTPS` is set to `true` |
 |**Whisper Service Options**|||
 | `WHISPER_SERVICE_ENDPOINT` | `string` | Required, no default value | Websocket address for whisper service endpoint. Should be in the format: <br> `ws://${ADDRESS}:${PORT}/whisper?api_key=${API_KEY}` <br> ADDRESS is the address or ip of the whisper service. For an all-in-one deployment, this is `127.0.0.1` (localhost). <br> `PORT` is the port the whisper service is listening on. This should match what the whisper service is configured to use. <br> `API_KEY` is the api key for the whisper service. This should match what the whisper service is configured to use. |
 | `WHISPER_RECONNECT_INTERVAL` | `number` | `1` | Number of seconds to wait before attempting to reconnect to whisper service. Server implements exponential backoff, so interval will double each time connection fails up to a maximum of 30 seconds. |
