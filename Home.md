@@ -14,5 +14,5 @@ Node server is a lightweight service that provides transcription broadcasting ca
 
 * [Deployment](https://github.com/scribear/ScribeAR-NodeServer/wiki/Deployment) - Run node server and/or whisper service
 * [Developing Node Server](https://github.com/scribear/ScribeAR-NodeServer/wiki/Developing-Node-Server) - Understand how to develop for node server 
-* [Developing Whisper Service](https://github.com/scribear/ScribeAR-NodeServer/wiki/Developing-Node-Server) - Understand how to develop for whisper service
+* [Developing Whisper Service](https://github.com/scribear/ScribeAR-NodeServer/wiki/Developing-Whisper-Service) - Understand how to develop for whisper service
 * [Documentation](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation) - Documentation about node server and whisper service
