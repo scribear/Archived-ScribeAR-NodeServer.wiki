@@ -103,9 +103,9 @@ Whisper service uses Pylint to ensure a consistent code style. Pylint uses the P
     ```
     pylint [path_to_file]
     ```
-* Run linter for all `.py` files in source control
+* Run linter for all `.py` files
     ```
-    pylint $(git ls-files '*.py')
+    pylint ./**/*.py ./*.py
     ```
 
 # Containerization
