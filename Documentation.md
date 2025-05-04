@@ -43,7 +43,7 @@ Node server is configured using environment variables defined in `.env`.
 | `NODE_ENV` | `development`, `production`, `test` | `production` | Indicates the environment service is running in. |
 | `LOG_LEVEL` | `error`, `warn`, `info`, `debug`, `trace`, `silent` | `info` | Sets the verbosity of logging. |
 |**Server Options**|||
-| `HOST` | `string` | `127.0.0.1` | The socket the node server will bind to. Use `0.0.0.0` to make available to local network, `127.0.0.1` to localhost only. |
+| `HOST` | `string` | `127.0.0.1` | The socket the node server will bind to. Use `0.0.0.0` to make available to local network, `127.0.0.1` for localhost only. |
 | `PORT` | `number` | `8080` | Port number that node server will listen for connections on. Should match the port node server is trying to connect to. |
 | `CORS_ORIGIN` | `string` | `*` | Cors origin configuration for node server. |
 | `SERVER_ADDRESS` | `string` | `127.0.0.1:8080` | Address the node server is reachable at. Used for ScribeAR QR code to allow other device to connect. |
@@ -69,7 +69,7 @@ There are two files to configure whisper service, `.env` and `device_config.json
 | - | - | - | - |
 | `LOG_LEVEL` | `info`, `debug`, `trace` | `info` | Sets the verbosity of logging. |
 | `API_KEY` | `string` | `<empty string>` | The api key that must be passed to whisper-service in order to establish a connection. Should match `api_key=` url parameter for node server. |
-| `HOST` | `string` | `127.0.0.1` | The socket the whisper service will bind to. Use `0.0.0.0` to make available to local network, `127.0.0.1` to localhost only. |
+| `HOST` | `string` | `127.0.0.1` | The socket the whisper service will bind to. Use `0.0.0.0` to make available to local network, `127.0.0.1` for localhost only. |
 | `PORT` | `number` | `8000` | Port number that whisper service will listen for connections on. Should match the port node server is trying to connect to. |
 
 **device_config.json**
@@ -137,7 +137,7 @@ Example config:
 
 * Every model implementation (i.e. faster whisper, whisper.cpp) that whisper service supports is given an unique `implementation_id`. 
 * Each model implementation has unique configuration options to tune its performance, accuracy, and more.
-* Alist of `implemntation_id`s and their configuration schemas can be found below.
+* A list of `implemntation_id`s and their configuration schemas can be found below.
 
 `mock_transcription_duration`
 * This is a sanity check model implementation. It returns "transcripts" that say how many seconds of audio was received.
