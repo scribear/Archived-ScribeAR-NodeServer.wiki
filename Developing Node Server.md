@@ -42,7 +42,7 @@
     ```
 6. Make a copy of `template.env` and name it `.env`
 7. Edit `.env` to configure node server.
-    * The template already contain sensible defaults. A good place to start is to leave every thing except `WHISPER_SERVICE_ENDPOINT` and `SOURCE_TOKEN` default.
+    * The template already contains sensible defaults. A good place to start is to leave every thing except `WHISPER_SERVICE_ENDPOINT` and `SOURCE_TOKEN` default.
     * See [Configuring Node Server](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation#Configuring-Node-Server) for details about each option.
 8. Start up your local instance. This will start the development server and automatically restart the app when you make changes.
     ```
