@@ -3,9 +3,10 @@
   - [Configuring Docker Compose Deployment](#configuring-docker-compose-deployment)
   - [Configuring Node Server](#configuring-node-server)
   - [Configuring Whisper Service](#configuring-whisper-service)
-- [Model Implementations and Configuration](#model-implementations-and-configuration)
-- [Authentication](#authentication)
-- [Model Selection](#model-selection)
+  - [Model Implementations and Configuration](#model-implementations-and-configuration)
+- [Protocols](#protocols)
+  - [Authentication](#authentication)
+  - [Model Selection](#model-selection)
 
 # Configuration
 
@@ -73,9 +74,9 @@ There are two files to configure whisper service, `.env` and `device_config.json
 
 **device_config.json**
 
-When node server or a user connects to whisper service, they must specify a `model_key` (See [Model Selection](#model-selection)). This uniquely identifies a particular model implementation and configuration (See [Model Implementations and Configurations](#model-implementations-and-configuration)) to be run by whisper service. This is configured for each individual device whisper service runs on to account for various hardware capabilities. `device_config.json` configures this mappings from `model_key` to a implementation and configurations.
+When node server or a user connects to whisper service, they must specify a `model_key` (See [Model Selection](#model-selection)). This uniquely identifies a particular model implementation and configuration (See [Model Implementations and Configurations](#model-implementations-and-configuration)) to be run by whisper service. This is configured for each individual device whisper service runs on to account for various hardware capabilities. `device_config.json` configures this mapping from `model_key` to a implementation and configurations.
 
-`device_config.json` is a JSON file (https://www.json.org/json-en.html). Think of it as a nested series of key-value
+`device_config.json` is a JSON file (https://www.json.org/json-en.html). Think of it as a nested series of key-value pairs.
 ```json
 {
   "model_key": {
@@ -132,10 +133,11 @@ Example config:
 }
 ```
 
-# Model Implementations and Configuration
+## Model Implementations and Configuration
 
 * Every model implementation (i.e. faster whisper, whisper.cpp) that whisper service supports is given an unique `implementation_id`. 
 * Each model implementation has unique configuration options to tune its performance, accuracy, and more.
+* Alist of `implemntation_id`s and their configuration schemas can be found below.
 
 `mock_transcription_duration`
 * This is a sanity check model implementation. It returns "transcripts" that say how many seconds of audio was received.
@@ -146,7 +148,7 @@ Example config:
   * This implementation has no configurable options.
 
 `faster_whisper`
-* This uses Faster Whisper, an implementation of OpenAI's Whisper model. 
+* This uses Faster Whisper, an implementation of OpenAI's Whisper model using CTranslate2. 
   * https://github.com/SYSTRAN/faster-whisper
 * Configuration:
   ```json
@@ -177,11 +179,23 @@ Example config:
     * The maximum number of new audio samples a single run of the model is allowed to contain.
     * Note: Current whisper models can process a maximum of 30 seconds of audio
     * Must be an integer at least `min_new_samples`
+  * Example:
+    ```json
+    {
+      "model": "tiny.en",
+      "device": "cpu",
+      "local_agree_dim": 2,
+      "min_new_samples": 48000,
+      "max_segment_samples": 480000
+    }
+    ```
 
-# Authentication
+# Protocols
+
+## Authentication
 
 * TODO: Explain node server and whisper service authentication
 
-# Model Selection
+## Model Selection
 
 * TODO: Explain model selection negotiation works (once implemented)
