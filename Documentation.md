@@ -156,9 +156,9 @@ Example config:
   {
       "model": "string",
       "device": "string",
-      "local_agree_dim": number,
-      "min_new_samples": number,
-      "max_segment_samples": number
+      "local_agree_dim": "number",
+      "min_new_samples": "number",
+      "max_segment_samples": "number"
   }
   ```
   * `model`
