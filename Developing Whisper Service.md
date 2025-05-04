@@ -72,10 +72,13 @@
     pip install -r requirements.txt
     ```
 7. Make a copy of `template.env` and name it `.env`
-8. Edit `.env` to configure node server. See [Configuring Whisper Service](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation#Configuring-Whisper-Service) for details about each option.
-8. Start up your local instance. This will start the development server and automatically restart the app when you make changes.
+8. Make a copy of `device_config.template.json` and name it `device_config.json`
+9. Edit `.env` and `device_config.json` to.
+    * The templates already contain sensible defaults. A good place to start is to leave every thing except `API_KEY` default.
+    * See [Configuring Whisper Service](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation#Configuring-Whisper-Service) for details about each option.
+10. Start up your local instance. This will start the development server and automatically restart the app when you make changes.
     ```
-    fastapi dev index.py
+    python index.py --dev
     ```
 
 # Unit Testing
@@ -105,7 +108,7 @@ Whisper service uses Pylint to ensure a consistent code style. Pylint uses the P
     ```
 * Run linter for all `.py` files
     ```
-    pylint ./**/*.py ./*.py
+    pylint ./**/*.py *.py
     ```
 
 # Containerization
@@ -146,8 +149,10 @@ Whisper service is designed to be extendable to use multiple transcription backe
     * This can be achieved by directly implementing `TranscriptionModelBase` or by implementing any of children classes defined in `model_bases/`. These children classes implement commonly used methods and patterns to make development easier.
     * See [Transcription Model Bases](#transcription-model-bases) for documentation about implementing these.
 2. Add python dependencies for your model to `requirements.txt`.
-3. Associate [model key(s)](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation##model-implementations-and-model-keys) to your model implementation in `model_factory.py`.
-
+3. Associate an unique `implementation_id` to your implementation in `model_implementations/import_model_implementations.py`.
+    * Create a new enum for your `implementation_id`
+    * Update `import_model_implementation()` function to return your implementation
+4. Update documentation [Model Implementations and Configuration](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation#model-implementations-and-configuration) to include your model.
 
 # Transcription Model Bases
 
@@ -167,7 +172,10 @@ Whisper service is designed to be extendable to use multiple transcription backe
   * See [Transcription Model Bases](#transcription-model-bases) to learn about these.
 * `model_implementations/`
   * Contains implementations of transcription models.
-  * These do provide transcriptions.
+  * These do the hard work to provide transcriptions.
+  * `import_model_implementations.py`
+    * Defines the mappings from implementation id to model implementation.
+    * Also defines a function to dynamically import model implementation by implementation id.
 * `utils/`
   * Contains utility functions.
 * `.dockerignore`
@@ -188,10 +196,13 @@ Whisper service is designed to be extendable to use multiple transcription backe
 * `index.py`
     * This is the entrypoint into our application, the first thing that is run.
     * It loads the configuration, creates the FastAPI server, and starts the server.
+* `init_device_config.py`
+  * This function loads the `device_config.json` file and returns the `DeviceConfig` object.
+  * It also imports and initializes the configured models in `DeviceConfig`.
 * `load_config.py`
   * This function loads the `.env` file and returns the `AppConfig` object.
 * `model_factory.py`
-  * This function takes in a model key and websocket and instantiates the model instance matching the model key.
+  * This function takes instantiates a model instance corresponding to the model key defined in `DeviceConfig`.
   * Returns the instantiated model instance.
 * `requirements.txt`
   * Defines dependencies for pip.
