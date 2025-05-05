@@ -28,9 +28,8 @@ Node server and whisper service have prebuild Docker containers to help you get 
 4. Edit `.env` and `device_config.json` to configure both whisper service and node server.
     * Note: Configuration for Docker compose is modified from regular configuration.
       * `HOST` and `PORT` for whisper service and node server are disabled.
-      * `WHISPER_SERVICE_ENDPOINT` for node-server is removed and instead automatically generated using `MODEL_KEY` and `API_KEY`.
-      * `MODEL_KEY` is added for node server. This is the model key [device-config.json](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation#device_configjson) that node server will use when connecting to whisper service.
-      * `NODE_PORT` is added to configure the port node server will listen on.
+      * `WHISPER_SERVICE_ENDPOINT` for node server is disabled.
+      * `NODE_PORT` is added to configure the port node server will listen on (replaces `PORT`).
       * `FRONTEND_PORT` is added to be used for the ScribeAR frontend container. This is the port the frontend will listen on
       * `SCRIBEAR_URL` is added to configure the Frontend URL users who scan the QR code will be given. See [Kiosk Mode](https://github.com/scribear/ScribeAR.github.io/wiki/Deployment#kiosk-mode) for details.
       * `WHISPER_SERVICE_CUDA` is added (either `true` or `false`) to choose if whisper service is deployed with cuda support or not.

@@ -6,10 +6,22 @@
     - [.env Options](#env-options)
     - [device\_config.json](#device_configjson)
   - [Model Implementations and Configuration](#model-implementations-and-configuration)
+- [Endpoints](#endpoints)
+  - [Node Server Endpoints](#node-server-endpoints)
+  - [Whisper Service Endpoints](#whisper-service-endpoints)
+  - [Message Schemas](#message-schemas)
+    - [NodeAuthMessage](#nodeauthmessage)
+    - [AudioChunk](#audiochunk)
+    - [SelectionOptions](#selectionoptions)
+    - [BackendTranscriptionBlock](#backendtranscriptionblock)
+    - [WhisperAuthMessage](#whisperauthmessage)
+    - [SelectedOption](#selectedoption)
 - [Protocols](#protocols)
   - [Authentication](#authentication)
+    - [Node Server Kiosk Authentication](#node-server-kiosk-authentication)
+    - [Whisper Service Authentication](#whisper-service-authentication)
   - [Model Selection](#model-selection)
-  - [Transcription Messages](#transcription-messages)
+  - [Transcription](#transcription)
 
 # Configuration
 
@@ -51,8 +63,8 @@ Node server is configured using environment variables defined in `.env`.
 | `CORS_ORIGIN` | `string` | `*` | Cors origin configuration for node server. |
 | `SERVER_ADDRESS` | `string` | `127.0.0.1:8080` | Address the node server is reachable at. Used for ScribeAR QR code to allow other device to connect. |
 |**Whisper Service Options**|||
-| `WHISPER_SERVICE_ENDPOINT` | `string` | Required, no default value | Websocket address for whisper service endpoint. Should be in the format: <br> `ws://${ADDRESS}:${PORT}/whisper?api_key=${API_KEY}` <br> `ADDRESS` is the address or ip of the whisper service. <br> `PORT` is the port the whisper service is listening on. This should match what the whisper service is configured to use. <br> `API_KEY` is the api key for the whisper service. This should match what the whisper service is configured to use. |
-| `WHISPER_RECONNECT_INTERVAL` | `number` | `1` | Number of seconds to wait before attempting to reconnect to whisper service. Server implements exponential backoff, so interval will double each time connection fails up to a maximum of 30 seconds. |
+| `WHISPER_SERVICE_ENDPOINT` | `string` | Required, no default value | Websocket address for whisper service endpoint. Should be in the format: <br> `ws://${ADDRESS}:${PORT}/sourcesink` <br> `ADDRESS` is the address or ip of the whisper service. <br> `PORT` is the port the whisper service is listening on. This should match what the whisper service is configured to use. |
+| `API_KEY` | `string` | Required, no default value | Api key for the whisper service. This should match what the whisper service is configured to use. |
 |**Authentication Options**|||
 | `REQUIRE_AUTH` | `true`, `false` | `true` | If `true`, requires authentication to connect to node server api, otherwise no authentication is used. See [Authentication](#authentication) for details. |
 | `SOURCE_TOKEN` | `string` | Required if `REQUIRED_AUTH=true`, no default value | The key used by frontend to connect as audio source. See [Authentication](#authentication) for details. |
@@ -193,13 +205,196 @@ Example config:
     }
     ```
 
+
+# Endpoints
+
+## Node Server Endpoints
+
+* `GET /healthcheck`
+  * Simple healthcheck endpoint
+  * Used by Docker container as a health probe to determine if container is alive or not
+* `POST /accessToken`
+  * Fetches the currently active accessToken
+  * Only clients with a valid `sourceToken` can access this endpoint
+  * Request Body:
+    ```json
+    {
+      "sourceToken": "string",
+    }
+    ```
+    * `sourceToken`
+      * The source token used by node server for authentication. See [Authentication](#authentication)
+  * Response:
+    ```json
+    {
+      "accessToken": "string",
+      "serverAddress": "string",
+      "expires": "string"
+    }
+    ```
+    * `accessToken`
+      * The currently active `accessToken`
+    * `serverAddress`
+      * The configured node server address (See `SERVER_ADDRESS` option in [Configuring Node Server](#configuring-node-server))
+    * `expires`
+      * The expiration datetime of `accessToken` given as an ISO date string
+* `POST /startSession`
+  * Fetches a newly generated `sessionToken`
+  * Only clients with a valid `accessToken` can access this endpoint
+  * Request Body:
+    ```json
+    {
+      "accessToken": "string"
+    }
+    ```
+    * `accessToken`
+      * The access token used by node server for authentication. See [Authentication](#authentication)
+  * Response:
+    ```json
+    {
+      "sessionToken": "string",
+      "expires": "string"
+    }
+    ```
+    * `sessionToken`
+      * The newly generated `sessionToken`
+    * `expires`
+      * The expiration datetime of `accessToken` given as an ISO date string
+* `WS /sourcesink`
+  * Websocket endpoint for sending audio and receiving transcriptions
+  * Client must send a JSON message containing a `sourceToken` immediately after connecting
+* `WS /source`
+  * Websocket endpoint for sending audio
+  * Client must send a [NodeAuthMessage](#nodeauthmessage) with valid `sourceToken` immediately after connecting
+* `WS /sink`
+  * Websocket endpoint for receiving audio
+  * Client must send a [NodeAuthMessage](#nodeauthmessage) with valid `sessionToken` or `sourceToken` immediately after connecting
+
+## Whisper Service Endpoints
+
+* `GET /healthcheck`
+  * Simple healthcheck endpoint
+  * Used by Docker container as a health probe to determine if container is alive or not
+* `WS /sourcesink`
+  * Websocket endpoint for sending audio and receiving transcriptions
+  * Client must send a JSON message containing a `api_key` immediately after connecting
+
+## Message Schemas
+
+Below are the websocket messages that are sent
+
+### NodeAuthMessage
+
+* Frontend -> Node Server
+* Schema
+  ```json
+  {
+    "accessToken": "string / undefined",
+    "sessionToken": "string / undefined",
+    "sourceToken": "string / undefined"
+  }
+  ```
+  * `accessToken`, `sessionToken`, `sourceToken`
+    * The different tokens used by node server for authentication. See [Authentication](#authentication)
+    * Only one of these needs to be defined.
+
+### AudioChunk
+
+* Frontend -> Node Server -> Whisper Service
+* Frontend -> Whisper Service
+* WAV audio buffers
+  * PCM 16 (2 bit)
+  * 16k sample rate
+  * 1 channel
+
+### SelectionOptions
+
+* Whisper Service -> Node Server -> Frontend
+* Whisper Service -> Frontend
+* Schema:
+  ```json
+  [
+    {
+      "model_key": "string",
+      "display_name": "string",
+      "description": "string",
+      "available_features": {}
+    },
+    ...repeated for however many models are supported
+  ]
+  ```
+  * `model_key`
+    * The model key configured in [device\_config.json](#device_configjson)
+  * `display_name`
+    * The display name configured in [device\_config.json](#device_configjson)
+  * `description`
+    * The description configured in [device\_config.json](#device_configjson)
+  * `available_features`
+    * The available features configured in [device\_config.json](#device_configjson)
+
+
+### BackendTranscriptionBlock
+
+* Whisper Service -> Node Server -> Frontend
+* Whisper Service -> Frontend
+* Schema:
+  ```json
+  {
+    "type": "number",
+    "text": "string",
+    "start": "number",
+    "end": "end"
+  }
+  ```
+  * `type`
+    * The type of transcription block this is. 
+    * `0` for a finalized block.
+    * `1` for an in-progress block used to lower latency.
+  * `text`
+    * The text itself of the transcription
+  * `start`
+    * The start time in seconds since connection was open the given transcription block corresponds to
+  * `end`
+    * The end time in seconds since connection was open the given transcription block corresponds to
+
+### WhisperAuthMessage
+
+* Node Server -> Whisper Service
+* Frontend -> Whisper Service
+* Schema:
+  ```json
+  {
+    "api_key": "string"
+  }
+  ```
+  * `api_key` is the api key client is presenting to whisper service for authentication. Must match configured `API_KEY` for whisper service to authenticate successfully.
+
+### SelectedOption
+
+* Frontend -> Node Server -> Whisper Service
+* Frontend -> Whisper Service
+* Schema:
+  ```json
+  {
+    "model_key": "string",
+    "feature_selection": {}
+  }
+  ```
+  * `model_key`
+    * The model key the client is selection. Should match one of the keys presented by whisper service in [SelectionOptions](#selectionoptions)
+  * `feature_selection`
+    * The configuration for the available features the client would like to set. (Currently unused, see issue #11)
+
 # Protocols
 
 ## Authentication
 
+### Node Server Kiosk Authentication
+
 * Node server needs to restrict access for clients sending audio and receiving transcriptions so that only an authorized device can send audio and so that students only have access to the transcript for the class they are in. This is accomplished using three tokens `sourceToken`, `sessionToken`, and `accessToken`.
 
-**Relevent Entities**
+**Relevant Entities**
+
 * Node Server
   * This is a node server instance.
 * Kiosk device
@@ -225,26 +420,17 @@ Example config:
   * This token is short-lived to limit sharing between users
   * An `accessToken` only alows a client to start a session
 
-**Related Endpoints**
-
-* `POST /accessToken`
-  * Returns the currently active `accessToken`
-  * Client must include a valid `sourceToken` in POST request body to access this endpoint
-* `POST /startSession`
-  * Returns a newly generated `sessionToken`
-  * Client must include a valid `accessToken` is POST request body to access this endpoint
-* `WS /sourcesink`
-  * 
-* `WS /source`
-* `WS /sink`
-
 **Authentication Flow**
 
 ![Authentication flow diagram](./images/authentication.png)
 
 1. Kiosk Device opens websocket connection to Node Server at the `/sourcesink` endpoint.
-    * Kiosk Device includes `sourceToken` in this request.
-    * Kiosk Device is now able to send audio to and receive transcriptions from Node Server.
+    * Kiosk Device sends a [NodeAuthMessage](#nodeauthmessage) containing `sourceToken`
+    * Node Server verifies the `sourceToken`
+      * If it is valid
+        * The Kiosk Device is now able to send audio to and receive transcriptions from Node Server.
+        * Node Server initializes a connection to Whisper Service once a source connects. See [Whisper Service Authentication](#whisper-service-authentication).
+      * If it is invalid, Node Server closes the connection
 2. Kiosk Device makes a `POST` request to Node Server at the `/accessToken` endpoint.
     * Kiosk Device includes `sourceToken` in body of request.
 3. Kiosk Device receives currently active `accessToken` from Node Server.
@@ -255,18 +441,56 @@ Example config:
     * User's Device includes `accessToken` in body of request.
 6. User's Device receives a newly generated `sessionToken` from Node Server.
 7. User's Device opens websocket connection to Node Server at the `/sink` endpoint.
-    * User's Device include `sesionToken` in this request.
-    * User's Device is now able to receive transcriptions from Node Server for the period `sessionToken` is valid for.
+    * User's Device sends a [NodeAuthMessage](#nodeauthmessage) containing `sessionToken`.
+    * Node Server verifies the `sessionToken`
+      * If it is valid, the User's Device is now able to receive transcriptions from Node Server for the period `sessionToken` is valid for.
+      * If it is invalid, Node Server closes the connection
 
+### Whisper Service Authentication
+
+**Relevant Entities**
+
+* Node Server or ScribeAR Frontend
+  * Both authenticate the same way with Whisper Service
+
+**Authentication Flow**
+
+1. Node Server or the frontend send a [WhisperAuthMessage](#whisperauthmessage) containing an API key to Whisper Service
+2. Whisper Service checks if the API key received matches the configured `API_KEY` for Whisper Service (See [Configuring Whisper Service](#configuring-whisper-service))
+   * If the keys match, Whisper Service moves on to [Model Selection](#model-selection)
+   * If the keys don't match, Whisper Service closes the connection
 
 ## Model Selection
 
-* TODO: Explain model selection negotiation works (once implemented)
+Model selection negotiation occurs between whisper service and the frontend. When node server is used (frontend connected to node server, node server connected to whisper service), node server simply forwards the messages so it is not relevent to the model selection protocol. Note that this negotiation occurs after [Whisper Service Authentication](#whisper-service-authentication).
 
-## Transcription Messages
+**Relevant Entities**
 
-**Message Types**
+* ScribeAR Frontend
+  * This could be a kiosk device or a user's device (who's using ScribeAR for themselves)
+* Whisper Service
+  * This is a whisper service instance
 
-* `Audio Chunks`
-* `BackendTranscriptBlockType`
-* `BackendTranscriptBlock`
+**Model Selection Flow**
+
+1. Whisper Service sends a [SelectionOptions](#selectionoptions) message to the Frontend containing the available models the Frontend can choose from
+2. Frontend selects one of the models and sends a [SelectedOption](#selectedoption) message to Whisper Service
+3. Whisper Service initializes the selected model. If successfully, Whisper Service is ready to receive audio and return transcriptions.
+
+
+## Transcription
+
+Transcription events occur between whisper service and the frontend. When node server is used (frontend connected to node server, node server connected to whisper service), node server simply forwards the messages so it is not relevent to the transcription protocol. Note that this protocol occurs after [Model Selection](#model-selection) with whisper service.
+
+**Relevant Entities**
+
+* ScribeAR Frontend
+  * This could be a kiosk device or a user's device (who's using ScribeAR for themselves)
+* Whisper Service
+  * This is a whisper service instance
+
+**Transcription Flow**
+
+* Frontend continuously sends [AudioChunk](#audiochunk) messages to Whisper Service
+* When Whisper Service has enough audio and has generated a block of transcription, it sends a [BackendTranscriptionBlock](#backendtranscriptionblock) message to the Frontend
+* These two happen asyncronously, the Frontend doesn't have to wait for Whisper Service to return a transcription before sending more audio.
