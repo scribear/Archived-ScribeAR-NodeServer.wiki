@@ -149,9 +149,9 @@ Whisper service is designed to be extendable to use multiple transcription backe
     * This can be achieved by directly implementing `TranscriptionModelBase` or by implementing any of children classes defined in `model_bases/`. These children classes implement commonly used methods and patterns to make development easier.
     * See [Transcription Model Bases](#transcription-model-bases) for documentation about implementing these.
 2. Add python dependencies for your model to `requirements.txt`.
-3. Associate an unique `implementation_id` to your implementation in `model_implementations/import_model_implementations.py`.
-    * Create a new enum for your `implementation_id`
-    * Update `import_model_implementation()` function to return your implementation
+3. Associate an unique `implementation_id` to your implementation.
+    * Create a new `ModelImplementationId` enum for your `implementation_id` in `custom_types/config_types.py`
+    * Update `import_model_implementation()` function `model_implementations/import_model_implementations.py` to make a mapping to return your implementation
 4. Update documentation [Model Implementations and Configuration](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation#model-implementations-and-configuration) to include your model.
 
 # Transcription Model Bases
@@ -166,6 +166,14 @@ Whisper service is designed to be extendable to use multiple transcription backe
 
 # File Structure
 
+* `app_config/`
+  * `load_config.py`
+    * This function loads the `.env` file and returns the `AppConfig` object.
+  * `model_factory.py`
+    * This function takes instantiates a model instance corresponding to the model key defined in `DeviceConfig`.
+    * Returns the instantiated model instance.
+* `custom_types/`
+  * Contains type hint definitions for objects used throughout the applications
 * `model_bases/`
   * Contains the transcription model base implementations.
   * These do not provide transcriptions, but provide an interface and common methods for developing a transcription model.
@@ -176,6 +184,12 @@ Whisper service is designed to be extendable to use multiple transcription backe
   * `import_model_implementations.py`
     * Defines the mappings from implementation id to model implementation.
     * Also defines a function to dynamically import model implementation by implementation id.
+* `server/`
+  * Contains files related to defining FastAPI webserver
+  * `helpers/`
+    * Contains helper functions for FastAPI server
+  * `create_server.py`
+    * Defines the FastAPI server
 * `utils/`
   * Contains utility functions.
 * `.dockerignore`
@@ -196,14 +210,6 @@ Whisper service is designed to be extendable to use multiple transcription backe
 * `index.py`
     * This is the entrypoint into our application, the first thing that is run.
     * It loads the configuration, creates the FastAPI server, and starts the server.
-* `init_device_config.py`
-  * This function loads the `device_config.json` file and returns the `DeviceConfig` object.
-  * It also imports and initializes the configured models in `DeviceConfig`.
-* `load_config.py`
-  * This function loads the `.env` file and returns the `AppConfig` object.
-* `model_factory.py`
-  * This function takes instantiates a model instance corresponding to the model key defined in `DeviceConfig`.
-  * Returns the instantiated model instance.
 * `requirements.txt`
   * Defines dependencies for pip.
   * https://pip.pypa.io/en/stable/reference/requirements-file-format/

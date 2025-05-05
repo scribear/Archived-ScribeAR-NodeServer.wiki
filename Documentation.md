@@ -9,6 +9,7 @@
 - [Protocols](#protocols)
   - [Authentication](#authentication)
   - [Model Selection](#model-selection)
+  - [Transcription Messages](#transcription-messages)
 
 # Configuration
 
@@ -67,12 +68,12 @@ There are two files to configure whisper service, `.env` and `device_config.json
 
 ### .env Options
 
-| Option | Options | Default | Description |
-| - | - | - | - |
-| `LOG_LEVEL` | `info`, `debug`, `trace` | `info` | Sets the verbosity of logging. |
-| `API_KEY` | `string` | `<empty string>` | The api key that must be passed to whisper-service in order to establish a connection. Should match `api_key=` url parameter for node server. |
-| `HOST` | `string` | `127.0.0.1` | The socket the whisper service will bind to. Use `0.0.0.0` to make available to local network, `127.0.0.1` for localhost only. |
-| `PORT` | `number` | `8000` | Port number that whisper service will listen for connections on. Should match the port node server is trying to connect to. |
+| Option      | Options                  | Default          | Description                                                                                                                                   |
+|-------------|--------------------------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| `LOG_LEVEL` | `info`, `debug`, `trace` | `info`           | Sets the verbosity of logging.                                                                                                                |
+| `API_KEY`   | `string`                 | `<empty string>` | The api key that must be passed to whisper-service in order to establish a connection. Should match `api_key=` url parameter for node server. |
+| `HOST`      | `string`                 | `127.0.0.1`      | The socket the whisper service will bind to. Use `0.0.0.0` to make available to local network, `127.0.0.1` for localhost only.                |
+| `PORT`      | `number`                 | `8000`           | Port number that whisper service will listen for connections on. Should match the port node server is trying to connect to.                   |
 
 ### device_config.json
 
@@ -261,3 +262,11 @@ Example config:
 ## Model Selection
 
 * TODO: Explain model selection negotiation works (once implemented)
+
+## Transcription Messages
+
+**Message Types**
+
+* `Audio Chunks`
+* `BackendTranscriptBlockType`
+* `BackendTranscriptBlock`
