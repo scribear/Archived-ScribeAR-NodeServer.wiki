@@ -154,16 +154,6 @@ Whisper service is designed to be extendable to use multiple transcription backe
     * Update `import_model_implementation()` function `model_implementations/import_model_implementations.py` to make a mapping to return your implementation
 4. Update documentation [Model Implementations and Configuration](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation#model-implementations-and-configuration) to include your model.
 
-# Transcription Model Bases
-
-* TODO: Fill this out
-
-**TranscriptionModelBase**
-
-**BufferAudioModelBase**
-
-**LocalAgreeModelBase**
-
 # File Structure
 
 * `app_config/`
