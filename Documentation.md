@@ -260,13 +260,13 @@ Example config:
       * The newly generated `sessionToken`
     * `expires`
       * The expiration datetime of `accessToken` given as an ISO date string
-* `WS /sourcesink`
+* `WS /api/sourcesink`
   * Websocket endpoint for sending audio and receiving transcriptions
   * Client must send a JSON message containing a `sourceToken` immediately after connecting
-* `WS /source`
+* `WS /api/source`
   * Websocket endpoint for sending audio
   * Client must send a [NodeAuthMessage](#nodeauthmessage) with valid `sourceToken` immediately after connecting
-* `WS /sink`
+* `WS /api/sink`
   * Websocket endpoint for receiving audio
   * Client must send a [NodeAuthMessage](#nodeauthmessage) with valid `sessionToken` or `sourceToken` immediately after connecting
 
@@ -424,20 +424,20 @@ Below are the websocket messages that are sent
 
 ![Authentication flow diagram](./images/authentication.png)
 
-1. Kiosk Device opens websocket connection to Node Server at the `/sourcesink` endpoint.
+1. Kiosk Device opens websocket connection to Node Server at the `/api/sourcesink` endpoint.
     * Kiosk Device sends a [NodeAuthMessage](#nodeauthmessage) containing `sourceToken`
     * Node Server verifies the `sourceToken`
       * If it is valid
         * The Kiosk Device is now able to send audio to and receive transcriptions from Node Server.
         * Node Server initializes a connection to Whisper Service once a source connects. See [Whisper Service Authentication](#whisper-service-authentication).
       * If it is invalid, Node Server closes the connection
-2. Kiosk Device makes a `POST` request to Node Server at the `/accessToken` endpoint.
+2. Kiosk Device makes a `POST` request to Node Server at the `/api/accessToken` endpoint.
     * Kiosk Device includes `sourceToken` in body of request.
 3. Kiosk Device receives currently active `accessToken` from Node Server.
     * Note: 2) and 3) are repeated on the background so that Kiosk Device always knows the currently active `accessToken`.
 4. User's Device scans QR code (or copies link) displayed by Kiosk Device.
     * This QR code includes the address to Node Server and the currently active `accessToken` from 3).
-5. User's Device makes a `POST` request to Node Server at the `/startSession` endpoint.
+5. User's Device makes a `POST` request to Node Server at the `/api/startSession` endpoint.
     * User's Device includes `accessToken` in body of request.
 6. User's Device receives a newly generated `sessionToken` from Node Server.
 7. User's Device opens websocket connection to Node Server at the `/sink` endpoint.

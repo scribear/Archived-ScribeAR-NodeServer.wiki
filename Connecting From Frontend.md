@@ -6,9 +6,9 @@ You can either connect to node server or whipser service from the ScribeAR front
 * On the frontend
   * Select "ScribeAR Server" as the transcription source 
   * Enter the websocket address for node server
-    * This should be in the form: `ws://${ADDRESS}:${PORT}/sourcesink?sourceKey=${SOURCE_KEY}`
+    * This should be in the form: `ws://${ADDRESS}:${PORT}/api/sourcesink?sourceKey=${SOURCE_KEY}`
     * For example, if node server is running on a device with IP address `192.168.0.10` on port `8080` and is configured with SOURCE_KEY `HHZeVZHC2CeEBoUEhB8MPA==`
-      * The address would be `ws://192.168.0.10:8080/sourcesink?sourceKey=HHZeVZHC2CeEBoUEhB8MPA==`
+      * The address would be `ws://192.168.0.10:8080/api/sourcesink?sourceKey=HHZeVZHC2CeEBoUEhB8MPA==`
 
 ## Connecting to Whisper Service
 
