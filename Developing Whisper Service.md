@@ -32,7 +32,7 @@
     ```
 4. Move into the `whisper-service` directory
     ```
-    cd ./ScribeAR-NodeServer/whisper-service`
+    cd ./ScribeAR-NodeServer/whisper-service
     ```
 5. (Optional but recommended) Create a python virtual environment
     * https://docs.python.org/3/library/venv.html
@@ -117,11 +117,11 @@ Whisper service uses Pylint to ensure a consistent code style. Pylint uses the P
 2. Build container
     * For CPU only container
         ```
-        docker -t scribear-whisper-service -f ./Dockerfile_CPU .
+        docker build -t scribear-whisper-service -f ./Dockerfile_CPU .
         ```
     * For CUDA support
         ```
-        docker -t scribear-whisper-service-cuda -f ./Dockerfile_CUDA .
+        docker build -t scribear-whisper-service-cuda -f ./Dockerfile_CUDA .
         ```
 3. Make a copy of `template.env` and name it `.env`
 4. Edit `.env` to configure container. See [Configuring Docker Containers](https://github.com/scribear/ScribeAR-NodeServer/wiki/Documentation#Configuring-Docker-Containers) for details.
